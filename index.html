@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>沖繩盛夏導遊 App</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+        body { font-family: 'Noto Sans TC', sans-serif; background: #f0f9f9; color: #1e293b; -webkit-tap-highlight-color: transparent; }
+
+        .tab-content { display: none; }
+
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-out; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        
+
+        /* 藍綠色漸層主題 */
+
+        .ocean-gradient { background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%); }
+
+        .bg-teal-primary { background-color: #0d9488; }
+
+        .text-teal-primary { color: #0d9488; }
+
+        .border-teal-primary { border-color: #0d9488; }
+
+        
+
+        .card { background: white; border-radius: 1.25rem; box-shadow: 0 4px 12px -2px rgba(20, 184, 166, 0.08); overflow: hidden; }
+
+        .must-eat { background: #f43f5e; color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-left: 5px; }
+
+        .important-code { border: 2px dashed #f43f5e; color: #e11d48; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-weight: bold; background: #fff1f2; }
+
+        .drive-time { background: #f0fdfa; color: #0d9488; font-size: 11px; padding: 4px 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-weight: 500; }
+
+        .nav-active { color: #0d9488 !important; font-weight: bold; }
+
+        .weather-card { background: linear-gradient(to right, #ffffff, #f0fdfa); border: 1px solid #ccfbf1; }
+
+        
+
+        /* 捲軸美化 */
+
+        .day-btn-active { background-color: #0d9488; color: white; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.3); }
+
+    </style>
+
+</head>
+
+<body class="pb-24">
+
+
+
+    <!-- Header -->
+
+    <header class="ocean-gradient text-white p-6 rounded-b-[2.5rem] shadow-lg sticky top-0 z-50">
+
+        <div class="flex justify-between items-center">
+
+            <div>
+
+                <h1 class="text-2xl font-bold tracking-tight">沖繩自駕之旅 🚗</h1>
+
+                <p class="text-teal-50 text-sm opacity-90">2026.06.05 - 06.08</p>
+
+            </div>
+
+            <div id="header-weather-small" class="text-center bg-white/25 backdrop-blur-md p-2 rounded-xl min-w-[75px] border border-white/20">
+
+                <i class="fas fa-cloud-sun text-yellow-200"></i> --°C
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+
+    <main class="p-4">
+
+        
+
+        <!-- Tab: 行程 -->
+
+        <div id="tab-itinerary" class="tab-content active space-y-4">
+
+            <!-- 每日天氣 -->
+
+            <div id="weather-info-box" class="card p-4 weather-card mb-2">
+
+                <div class="flex items-center justify-between">
+
+                    <div>
+
+                        <h4 id="weather-date-label" class="text-xs font-bold text-teal-600 uppercase tracking-widest">6/5 預測天氣</h4>
+
+                        <div class="flex items-center gap-2 mt-1">
+
+                            <span id="weather-temp" class="text-3xl font-black text-slate-800">--°C</span>
+
+                            <span id="weather-icon" class="text-2xl">☁️</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="text-right text-xs text-teal-700/70">
+
+                        <p id="weather-desc" class="font-medium">讀取中...</p>
+
+                        <p id="weather-precip">降雨機率: --%</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- 日期導航 -->
+
+            <div class="flex gap-2 overflow-x-auto pb-3 sticky top-[88px] bg-[#f0f9f9]/90 backdrop-blur z-30 px-1">
+
+                <button onclick="filterDay(1)" class="day-btn px-5 py-2.5 rounded-full day-btn-active text-xs font-bold shrink-0">6/5 Day 1</button>
+
+                <button onclick="filterDay(2)" class="day-btn px-5 py-2.5 rounded-full bg-white text-teal-600/60 text-xs font-bold border border-teal-100 shrink-0">6/6 Day 2</button>
+
+                <button onclick="filterDay(3)" class="day-btn px-5 py-2.5 rounded-full bg-white text-teal-600/60 text-xs font-bold border border-teal-100 shrink-0">6/7 Day 3</button>
+
+                <button onclick="filterDay(4)" class="day-btn px-5 py-2.5 rounded-full bg-white text-teal-600/60 text-xs font-bold border border-teal-100 shrink-0">6/8 Day 4</button>
+
+            </div>
+
+
+
+            <div id="day-list" class="space-y-4"></div>
+
+        </div>
+
+
+
+        <!-- Tab: 機票與住宿 -->
+
+        <div id="tab-flights" class="tab-content space-y-4">
+
+            <h2 class="text-xl font-bold px-1 text-teal-900">機票與住宿</h2>
+
+            <div class="card p-5 border-l-4 border-teal-500">
+
+                <div class="flex items-center gap-3 mb-3">
+
+                    <i class="fas fa-plane-departure text-teal-500 text-xl"></i>
+
+                    <span class="font-bold text-slate-700">去程：華航 CI120</span>
+
+                </div>
+
+                <p class="text-xs text-gray-500">預約代號：<span class="important-code">D4HXEN</span></p>
+
+                <div class="grid grid-cols-2 gap-4 mt-3 text-sm">
+
+                    <div><p class="text-gray-400 font-medium">TPE 出發</p><p class="font-bold text-slate-800">08:00</p></div>
+
+                    <div><p class="text-gray-400 font-medium">OKA 抵達</p><p class="font-bold text-slate-800">10:45</p></div>
+
+                </div>
+
+            </div>
+
+            <div class="card p-5 border-l-4 border-teal-800">
+
+                <div class="flex items-center gap-3 mb-3">
+
+                    <i class="fas fa-plane-arrival text-teal-800 text-xl"></i>
+
+                    <span class="font-bold text-slate-700">回程：華航 CI123</span>
+
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 text-sm">
+
+                    <div><p class="text-gray-400 font-medium">OKA 出發</p><p class="font-bold text-slate-800">20:55</p></div>
+
+                    <div><p class="text-gray-400 font-medium">TPE 抵達</p><p class="font-bold text-slate-800">21:30</p></div>
+
+                </div>
+
+            </div>
+
+            <div class="card p-5 bg-teal-50/50 border border-teal-100">
+
+                <h3 class="font-bold mb-2 text-teal-900 flex items-center"><i class="fas fa-home mr-2 text-teal-600"></i>Airbnb 住宿</h3>
+
+                <p class="text-sm text-teal-800/70 mb-2 font-medium">1-18-16, Nishi, Naha, Okinawa</p>
+
+                <span class="bg-white px-3 py-1 rounded-lg text-xs border border-teal-200 inline-block mb-4 font-bold text-teal-700">車位代號：ZA591</span>
+
+                <a href="https://www.google.com/maps/dir/?api=1&destination=1-18-16,Nishi,Naha,Okinawa" target="_blank" class="block text-center bg-teal-600 text-white py-4 rounded-2xl text-sm font-bold shadow-lg shadow-teal-200">
+
+                    <i class="fas fa-map-marker-alt mr-2"></i>開啟住宿導航
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Tab: 行李清單 -->
+
+        <div id="tab-packing" class="tab-content space-y-4">
+
+            <h2 class="text-xl font-bold px-1 text-teal-900">行李 Checklist 🎒</h2>
+
+            <div id="packing-container" class="space-y-4"></div>
+
+        </div>
+
+
+
+        <!-- Tab: 換匯 -->
+
+        <div id="tab-tools" class="tab-content space-y-6">
+
+            <div class="card p-6">
+
+                <h3 class="font-bold mb-4 text-lg text-teal-900 flex items-center"><i class="fas fa-coins mr-2 text-yellow-500"></i>購物換匯 (0.215)</h3>
+
+                <div class="space-y-4">
+
+                    <div class="relative">
+
+                        <input type="number" id="jpy-input" class="w-full bg-slate-50 p-5 pr-16 rounded-2xl text-2xl font-bold outline-none border border-slate-100 focus:border-teal-400 focus:ring-2 focus:ring-teal-100 transition-all" placeholder="輸入日幣 JPY" oninput="convertJpyToTwd()">
+
+                        <span class="absolute right-5 top-1/2 -translate-y-1/2 font-bold text-slate-400">JPY</span>
+
+                    </div>
+
+                    <div class="flex justify-center text-teal-200"><i class="fas fa-chevron-down text-xl"></i></div>
+
+                    <div id="twd-output" class="w-full bg-teal-600 p-6 rounded-2xl text-3xl font-black text-white shadow-lg shadow-teal-100 text-center">0 TWD</div>
+
+                </div>
+
+                <p class="text-[10px] text-teal-600/50 mt-4 text-center">※ 以 0.215 為固定匯率估算</p>
+
+            </div>
+
+        </div>
+
+
+
+    </main>
+
+
+
+    <!-- Bottom Navigation -->
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-lg border-t border-teal-50 p-3 flex justify-around items-center z-[100] shadow-[0_-10px_20px_rgba(20,184,166,0.05)] rounded-t-[2rem]">
+
+        <button onclick="switchTab('itinerary')" class="nav-btn flex flex-col items-center text-slate-400 nav-active" id="nav-itinerary">
+
+            <i class="fas fa-route text-xl"></i><span class="text-[10px] mt-1 font-medium">行程</span>
+
+        </button>
+
+        <button onclick="switchTab('flights')" class="nav-btn flex flex-col items-center text-slate-400" id="nav-flights">
+
+            <i class="fas fa-plane text-xl"></i><span class="text-[10px] mt-1 font-medium">機票住宿</span>
+
+        </button>
+
+        <button onclick="switchTab('packing')" class="nav-btn flex flex-col items-center text-slate-400" id="nav-packing">
+
+            <i class="fas fa-tasks text-xl"></i><span class="text-[10px] mt-1 font-medium">行李</span>
+
+        </button>
+
+        <button onclick="switchTab('tools')" class="nav-btn flex flex-col items-center text-slate-400" id="nav-tools">
+
+            <i class="fas fa-exchange-alt text-xl"></i><span class="text-[10px] mt-1 font-medium">換匯</span>
+
+        </button>
+
+    </nav>
+
+
+
+    <script>
+
+        const itinerary = [
+
+            { day: 1, date: "6/5", time: "10:45", title: "抵達那霸機場 (OKA)", desc: "預約代號: <span class='important-code'>D4HXEN</span>", type: "交通", loc: "那覇空港", drive: "起點" },
+
+            { day: 1, date: "6/5", time: "12:00", title: "租車公司接機", desc: "專車接駁至營業所。", type: "交通", loc: "那覇空港", drive: "5 分鐘" },
+
+            { day: 1, date: "6/5", time: "12:10", title: "抵達 Daruma Rental Car", desc: "手續辦理。<span class='important-code'>台灣駕照+日文譯本</span>", type: "交通", loc: "Daruma Rental Car Okinawa", drive: "10 分鐘" },
+
+            { day: 1, date: "6/5", time: "12:30", title: "暖暮拉麵 糸滿店<span class='must-eat'>必吃</span>", desc: "推薦：蔥花拉麵。", type: "美食", loc: "暖暮 糸満店", drive: "15 分鐘" },
+
+            { day: 1, date: "6/5", time: "13:30", title: "波上宮參拜", desc: "懸崖神社與沙灘。", type: "景點", loc: "波上宮", drive: "25 分鐘" },
+
+            { day: 1, date: "6/5", time: "15:00", title: "港川外人住宅", desc: "水果塔名店 oHacorté。", type: "景點", loc: "港川外人住宅街", drive: "20 分鐘" },
+
+            { day: 1, date: "6/5", time: "17:00", title: "Airbnb Check-in", desc: "車位：ZA591。", type: "住宿", loc: "1-18-16, Nishi, Naha", drive: "15 分鐘" },
+
+            { day: 1, date: "6/5", time: "18:00", title: "沖繩の牛 那霸久茂地<span class='must-eat'>必吃</span>", desc: "高級和牛燒肉。", type: "美食", loc: "沖縄の牛 那覇久茂地店", drive: "步行 10 分鐘" },
+
+            { day: 1, date: "6/5", time: "20:00", title: "逛國際通", desc: "伴手禮最後補貨。", type: "購物", loc: "國際通", drive: "步行" },
+
+            { day: 2, date: "6/6", time: "11:00", title: "A&W 牧港店 午餐", desc: "復古美式速食。", type: "美食", loc: "A&W 牧港店", drive: "20 分鐘" },
+
+            { day: 2, date: "6/6", time: "12:00", title: "前往古宇利大橋", desc: "絕美公路景觀。", type: "交通", loc: "古宇利大橋", drive: "1 小時 15 分鐘" },
+
+            { day: 2, date: "6/6", time: "13:00", title: "許田休息站", desc: "買優惠門票。", type: "景點", loc: "道の駅 許田", drive: "10 分鐘" },
+
+            { day: 2, date: "6/6", time: "13:30", title: "Shinmei Coffee", desc: "黑糖拿鐵。", type: "美食", loc: "Shinmei Coffee", drive: "15 分鐘" },
+
+            { day: 2, date: "6/6", time: "14:00", title: "心型岩 & 蝦蝦飯", desc: "蒜味奶油蝦飯。", type: "景點", loc: "Kouri Shrimp", drive: "10 分鐘" },
+
+            { day: 2, date: "6/6", time: "15:00", title: "前往美國村", desc: "代表性購物點。", type: "景點", loc: "美國村", drive: "1 小時" },
+
+            { day: 2, date: "6/6", time: "18:00", title: "Ocean boo 吃晚餐", desc: "沖繩在地晚餐。", type: "美食", loc: "Ocean boo", drive: "美國村內" },
+
+            { day: 2, date: "6/6", time: "20:00", title: "美國村煙火 🎆", desc: "週六免費煙火。", type: "景點", loc: "美國村海濱", drive: "步行" },
+
+            { day: 3, date: "6/7", time: "12:00", title: "炸豬排 小やじ 那覇店", desc: "多汁炸豬排定食。", type: "美食", loc: "沖縄とんかつ小やじ 那覇店", drive: "15 分鐘" },
+
+            { day: 3, date: "6/7", time: "13:00", title: "達摩寺 (西來院)", desc: "開運神社。", type: "景點", loc: "西來院", drive: "15 分鐘" },
+
+            { day: 3, date: "6/7", time: "14:00", title: "PARCO CITY", desc: "沖繩最大百貨。", type: "購物", loc: "サンエー浦添西海岸 PARCO CITY", drive: "20 分鐘" },
+
+            { day: 3, date: "6/7", time: "18:00", title: "WAGYU SUKIYAKI 極~GOKU~ 那覇国際通り Naha Kokusai Street<span class='must-eat'>推薦</span>", desc: "頂級和牛壽喜燒體驗。", type: "美食", loc: "WAGYU SUKIYAKI GOKU Okinawa", drive: "15 分鐘" },
+
+            { day: 4, date: "6/8", time: "11:00", title: "退房 (Check-out)", desc: "行李上車開始最後一天。", type: "住宿", loc: "Airbnb", drive: "起點" },
+
+            { day: 4, date: "6/8", time: "12:00", title: "豬肉蛋飯糰 & JEF苦瓜漢堡", desc: "必試苦瓜漢堡。", type: "美食", loc: "JEF Burger Itoman", drive: "25 分鐘" },
+
+            { day: 4, date: "6/8", time: "13:00", title: "Ashibinaa OUTLET", desc: "最後大採買。", type: "購物", loc: "Ashibinaa Outlet", drive: "10 分鐘" },
+
+            { day: 4, date: "6/8", time: "15:00", title: "瀨長島", desc: "看飛機起降。", type: "景點", loc: "瀨長島", drive: "15 分鐘" },
+
+            { day: 4, date: "6/8", time: "18:00", title: "還車 (Return Car)", desc: "加滿油還車並往機場。", type: "交通", loc: "Daruma Rental Car", drive: "15 分鐘" }
+
+        ];
+
+
+
+        const packingList = [
+
+            { category: "必需品", items: ["身分證", "護照", "現金", "信用卡", "台灣駕照", "日文譯本", "鑰匙"] },
+
+            { category: "衣物", items: ["外套", "鞋子", "拖鞋", "睡衣", "項鍊", "戒指", "內衣", "內褲", "襪子", "包包"] },
+
+            { category: "日常洗漱", items: ["毛巾", "浴巾", "牙刷", "牙膏", "洗面乳", "梳子", "捲髮棒", "護髮"] },
+
+            { category: "電子產品", items: ["行動電源", "耳機", "相機", "腳架", "延長線", "轉接頭", "充電線"] },
+
+            { category: "化妝品", items: ["粉底液", "定妝噴霧", "遮瑕", "防曬", "眉筆", "睫毛膏", "眼影", "眼線", "腮紅", "口紅", "卸妝乳", "面膜", "隱形眼鏡"] },
+
+            { category: "雜物", items: ["雨傘", "衛生紙", "濕紙巾"] }
+
+        ];
+
+
+
+        let weatherForecast = {};
+
+
+
+        async function fetchWeather() {
+
+            try {
+
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=26.2124&longitude=127.6809&daily=weathercode,temperature_2m_max,precipitation_probability_max&timezone=Asia%2FTokyo');
+
+                const data = await res.json();
+
+                const weatherMap = { 0: ["☀️", "晴朗"], 1: ["🌤️", "多雲時晴"], 2: ["⛅", "多雲"], 3: ["☁️", "陰天"], 45: ["🌫️", "有霧"], 61: ["🌧️", "有雨"], 80: ["🌦️", "陣雨"], 95: ["⛈️", "雷雨"] };
+
+                for(let i=0; i<4; i++) {
+
+                    const code = data.daily.weathercode[i];
+
+                    const [icon, desc] = weatherMap[code] || ["☀️", "晴朗"];
+
+                    weatherForecast[i+1] = {
+
+                        temp: Math.round(data.daily.temperature_2m_max[i]),
+
+                        icon: icon,
+
+                        desc: desc,
+
+                        precip: data.daily.precipitation_probability_max[i]
+
+                    };
+
+                }
+
+                updateWeatherUI(1);
+
+            } catch (e) { console.error("Weather error", e); }
+
+        }
+
+
+
+        function updateWeatherUI(day) {
+
+            const data = weatherForecast[day];
+
+            if (!data) return;
+
+            const dateStr = ["6/5", "6/6", "6/7", "6/8"][day-1];
+
+            document.getElementById('weather-date-label').innerText = `${dateStr} 預測天氣`;
+
+            document.getElementById('weather-temp').innerText = `${data.temp}°C`;
+
+            document.getElementById('weather-icon').innerText = data.icon;
+
+            document.getElementById('weather-desc').innerText = data.desc;
+
+            document.getElementById('weather-precip').innerText = `降雨機率: ${data.precip}%`;
+
+            document.getElementById('header-weather-small').innerHTML = `${data.icon} ${data.temp}°C`;
+
+        }
+
+
+
+        function filterDay(d) {
+
+            document.querySelectorAll('.day-btn').forEach((b, i) => { 
+
+                b.className = (i+1 === d) ? "day-btn px-5 py-2.5 rounded-full day-btn-active text-xs font-bold shrink-0" : "day-btn px-5 py-2.5 rounded-full bg-white text-teal-600/60 text-xs font-bold border border-teal-100 shrink-0"; 
+
+            });
+
+            updateWeatherUI(d);
+
+            const list = document.getElementById('day-list');
+
+            list.innerHTML = "";
+
+            itinerary.filter(item => item.day === d).forEach(item => {
+
+                const card = document.createElement('div');
+
+                const borderColor = item.type === '美食' ? 'border-orange-400' : (item.type === '交通' ? 'border-emerald-400' : (item.type === '住宿' ? 'border-indigo-400' : 'border-teal-400'));
+
+                card.className = `card p-5 border-l-[6px] ${borderColor}`;
+
+                card.innerHTML = `
+
+                    <div class="flex justify-between items-start mb-1">
+
+                        <span class="text-sm font-bold text-teal-600">${item.time}</span>
+
+                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2.5 py-0.5 rounded-lg font-bold border border-teal-100/50">${item.type}</span>
+
+                    </div>
+
+                    <h3 class="font-bold text-lg text-slate-800 leading-tight">${item.title}</h3>
+
+                    <p class="text-sm text-slate-500 mt-2 font-normal">${item.desc}</p>
+
+                    <div class="flex items-center justify-between mt-3">
+
+                        <span class="drive-time"><i class="fas fa-car-side"></i> 車程：${item.drive}</span>
+
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(item.loc)}" target="_blank" class="bg-slate-900 text-white text-[10px] px-4 py-2 rounded-lg font-bold flex items-center gap-1">
+
+                            導航 <i class="fas fa-external-link-alt text-[8px]"></i>
+
+                        </a>
+
+                    </div>
+
+                `;
+
+                list.appendChild(card);
+
+            });
+
+        }
+
+
+
+        function initPacking() {
+
+            const container = document.getElementById('packing-container');
+
+            packingList.forEach(cat => {
+
+                const card = document.createElement('div'); card.className = "card p-5";
+
+                card.innerHTML = `
+
+                    <h4 class="font-bold text-teal-700 border-b border-teal-50 pb-2 mb-3 flex items-center">
+
+                        <i class="fas fa-check-circle mr-2 text-teal-400"></i> ${cat.category}
+
+                    </h4>
+
+                    <div class="grid grid-cols-2 gap-y-3">
+
+                        ${cat.items.map(item => `
+
+                            <label class="flex items-center text-sm text-slate-600">
+
+                                <input type="checkbox" class="w-5 h-5 mr-3 border-teal-200 text-teal-600 rounded focus:ring-teal-500 transition-all">
+
+                                ${item}
+
+                            </label>
+
+                        `).join('')}
+
+                    </div>`;
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+
+        function switchTab(id) {
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+
+            document.getElementById('tab-' + id).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('nav-active'));
+
+            document.getElementById('nav-' + id).classList.add('nav-active');
+
+            window.scrollTo({top: 0, behavior: 'smooth'});
+
+        }
+
+
+
+        function convertJpyToTwd() {
+
+            const jpy = document.getElementById('jpy-input').value;
+
+            document.getElementById('twd-output').innerText = jpy ? (Math.round(jpy * 0.215)).toLocaleString() + " TWD" : '0 TWD';
+
+        }
+
+
+
+        window.onload = () => {
+
+            fetchWeather();
+
+            filterDay(1);
+
+            initPacking();
+
+        };
+
+    </script>
+
+</body>
+
+</html>
